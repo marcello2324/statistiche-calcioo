@@ -1,0 +1,21 @@
+name: Aggiorna dati
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 9-21 * * *"
+permissions:
+  contents: write
+concurrency: aggiorna
+jobs:
+  dati:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 aggiorna.py
+        env:
+          KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+      - run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add data.json
+          git diff --cached --quiet || (git commit -m dati && git push)
