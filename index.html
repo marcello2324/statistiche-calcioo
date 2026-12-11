@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistiche calcio</title>
+<style>
+:root{color-scheme:light dark;--bg:#edf2ee;--panel:#fff;--ink:#12251b}
+@media (prefers-color-scheme:dark){:root{--bg:#101a15;--panel:#18251e;--ink:#eaf2ec}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+select{width:100%;font:inherit;padding:8px;margin-bottom:8px}
+section{background:var(--panel);border-radius:10px;padding:14px;margin-top:12px;text-align:center}
+h2{font-size:1.1rem;margin:0 0 8px}
+.row{display:grid;grid-template-columns:1fr 2fr 1fr;padding:4px 0;gap:6px}
+.pitch{background:#23744a;color:#fff;border-radius:8px;padding:10px 4px;margin-top:8px}
+.line{display:flex;gap:4px;margin:12px 0;font-size:.8rem}
+.line span{flex:1;min-width:0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Statistiche calcio</h1>
+<p id="info">Carico i dati…</p>
+<select id="comp" aria-label="Competizione"></select>
+<select id="match" aria-label="Partita"></select>
+<div id="view"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const user=location.hostname.split(".")[0],repo=location.pathname.split("/")[1];
+const time=d=>new Date(d).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+let db;
+function show(){
+const m=db.matches.find(x=>x.id==$("match").value);
+if(!m){$("view").innerHTML="";return}
+const names=[m.home,m.away].map(esc);
+let html="";
+if(m.stats){
+const [a,b]=m.stats;
+const rows=[["Forma (recente a sinistra)",s=>s.form.join(" ")||"-"],["Gol fatti a partita",s=>s.gf.toFixed(1)],["Gol subiti a partita",s=>s.gs.toFixed(1)],["Over 2.5",s=>Math.round(s.over)+"%"],["Goal",s=>Math.round(s.goal)+"%"]];
+html+=`<section><h2>Ultime 5 partite</h2><div class="row"><b>${names[0]}</b><span></span><b>${names[1]}</b></div>`+rows.map(([n,f])=>`<div class="row"><b>${f(a)}</b><span>${n}</span><b>${f(b)}</b></div>`).join("")+`</section><section><h2>Scontri diretti recenti</h2>${names[0]}: ${m.h2h[0]} vittorie, pareggi: ${m.h2h[1]}, ${names[1]}: ${m.h2h[2]} vittorie</section>`;
+}else html+="<section>Statistiche non ancora disponibili.</section>";
+html+="<section><h2>Formazioni ufficiali</h2>"+(m.lineups?m.lineups.map((t,i)=>`<div class="pitch"><b>${names[i]} (${esc(t.formation)})</b>`+t.rows.map(r=>`<div class="line">${r.map(p=>`<span>${esc(p)}</span>`).join("")}</div>`).join("")+"</div>").join(""):"Non ancora disponibili.")+"</section>";
+$("view").innerHTML=html;
+}
+function list(){
+$("match").replaceChildren(...db.matches.filter(m=>m.comp==$("comp").value).map(m=>new Option(`${time(m.date)}  ${m.home} - ${m.away}`,m.id)));
+show();
+}
+fetch(`https://raw.githubusercontent.com/${user}/${repo}/main/data.json?t=${Date.now()}`,{cache:"no-store"})
+.then(r=>{if(!r.ok)throw 0;return r.json()})
+.then(d=>{
+db=d;
+const comps=[...new Set(d.matches.map(m=>m.comp))];
+$("info").textContent=comps.length?`Partite del ${d.day.split("-").reverse().join("/")}, aggiornate alle ${time(d.updated)}`:"Nessuna partita trovata per oggi.";
+$("comp").replaceChildren(...comps.map(c=>new Option(c)));
+list();
+})
+.catch(()=>$("info").textContent="Dati non ancora disponibili: avvia il primo aggiornamento su GitHub.");
+$("comp").onchange=list;
+$("match").onchange=show;
+</script>
+</body>
+</html>
