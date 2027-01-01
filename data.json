@@ -1,1 +1,1 @@
-{"day": "2026-12-31", "used": 9, "loaded": true, "matches": [], "updated": "2026-12-31T17:07:06.118865+00:00"}
+{"day": "2027-01-01", "used": 12, "loaded": true, "matches": [{"id": 1325477536, "comp": "Premier League", "date": "2027-01-01T20:00:00.000Z", "home": "Leeds", "away": "Everton", "hid": 54397, "aid": 39079, "stats": [{"form": ["V", "P", "V", "N", "V"], "gf": 2.0, "gs": 0.6, "over": 60.0, "goal": 20.0}, {"form": ["N", "P", "P", "V", "P"], "gf": 1.2, "gs": 1.2, "over": 60.0, "goal": 40.0}], "h2h": [1, 2, 2]}], "updated": "2027-01-01T17:17:26.623288+00:00"}
